@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 25% 98%;
+  --foreground: 220 24% 10%;
+  --muted: 210 18% 93%;
+  --muted-foreground: 220 9% 42%;
+  --border: 214 18% 86%;
+  --card: 0 0% 100%;
+  --primary: 220 84% 56%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 164 60% 45%;
+}
+
+.dark {
+  --background: 220 22% 8%;
+  --foreground: 210 20% 96%;
+  --muted: 220 16% 16%;
+  --muted-foreground: 214 10% 70%;
+  --border: 220 14% 22%;
+  --card: 220 18% 12%;
+  --primary: 218 92% 64%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 166 58% 48%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  min-height: 100vh;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.recording-ring::before,
+.recording-ring::after {
+  position: absolute;
+  inset: -18px;
+  border: 1px solid hsl(var(--primary) / 0.42);
+  border-radius: 9999px;
+  content: "";
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+.recording-ring::after {
+  animation-delay: 0.55s;
+}
