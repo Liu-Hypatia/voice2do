@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     openai_transcribe_model: str = "whisper-1"
     openai_reasoning_model: str = "gpt-4.1-mini"
     backend_cors_origins: str = Field(default="http://localhost:3000")
+    backend_cors_origin_regex: str = Field(default=r"^https://.*\.vercel\.app$")
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -31,6 +32,10 @@ class Settings(BaseSettings):
     def cors_origins(self) -> list[str]:
         values = [origin.strip() for origin in self.backend_cors_origins.split(",")]
         return [origin for origin in values if origin]
+
+    @property
+    def cors_origin_regex(self) -> str:
+        return self.backend_cors_origin_regex
 
 
 @lru_cache
