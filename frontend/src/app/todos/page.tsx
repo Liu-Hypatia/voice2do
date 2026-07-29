@@ -47,8 +47,8 @@ export default function TodosPage() {
 
   const today = new Date().toISOString().slice(0, 10);
   const visibleTasks = useMemo(() => {
-    if (mode === "today") return tasks.filter((task) => !task.completed && task.date === today);
-    if (mode === "future") return tasks.filter((task) => !task.completed && (!task.date || task.date > today));
+    if (mode === "today") return tasks.filter((task) => !task.completed && (task.date === today || (!task.date && Boolean(task.time))));
+    if (mode === "future") return tasks.filter((task) => !task.completed && ((!task.date && !task.time) || Boolean(task.date && task.date > today)));
     if (mode === "completed") return tasks.filter((task) => task.completed);
     return tasks;
   }, [mode, tasks, today]);

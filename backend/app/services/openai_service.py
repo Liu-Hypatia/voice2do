@@ -51,6 +51,7 @@ class OpenAIService:
                         "你是 Voice2Do 的任务规划引擎。你的工作不是复述文本，而是进行语义理解、"
                         "任务拆分、去重、合并相似任务、日期时间归一化、分类和艾森豪威尔四象限分析。"
                         "必须输出严格 JSON。日期使用 YYYY-MM-DD；时间使用 HH:MM；无法确定则为 null。"
+                        "如果只出现上午、下午、晚上、中午等时间段且没有明天、后天、下周等未来限定词，日期按今天处理。"
                     ),
                 },
                 {
@@ -206,6 +207,9 @@ class OpenAIService:
             resolved_time = "20:00"
         else:
             resolved_time = None
+
+        if resolved is None and resolved_time is not None:
+            resolved = today
 
         return resolved, resolved_time
 
