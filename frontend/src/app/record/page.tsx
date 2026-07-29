@@ -109,7 +109,7 @@ export default function RecordPage() {
             <Textarea
               value={manualText}
               onChange={(event) => setManualText(event.target.value)}
-              placeholder="例如：明天下午把简历发给腾讯。晚上买牛奶。周五交统计学作业。"
+              placeholder="例如：今天处理线上支付告警。下周完成季度目标规划。下午回复供应商合同邮件。整理上周会议纪要归档。"
               rows={7}
             />
             <Button className="w-full" variant="secondary" onClick={handleAnalyzeText} disabled={!manualText.trim() || isAnalyzing}>
