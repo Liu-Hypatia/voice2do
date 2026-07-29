@@ -42,7 +42,23 @@ export default function RecordPage() {
       setTranscript(result.transcript);
       router.push("/todos");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "分析失败，请稍后重试。");
+      const browserTranscript = recorder.liveTranscript.trim();
+      if (browserTranscript) {
+        try {
+          setTranscript(browserTranscript);
+          await analyzeText(browserTranscript);
+          router.push("/todos");
+          return;
+        } catch (fallbackError) {
+          setError(fallbackError instanceof Error ? fallbackError.message : "文本分析失败，请稍后重试。");
+          return;
+        }
+      }
+      setError(
+        err instanceof Error
+          ? `${err.message}。当前浏览器没有生成可用转写，请尝试在文本分析框中输入内容。`
+          : "语音分析失败，请稍后重试。"
+      );
     } finally {
       setIsAnalyzing(false);
     }
@@ -102,8 +118,13 @@ export default function RecordPage() {
           </CardHeader>
           <CardContent>
             <div className="min-h-36 rounded-lg border bg-muted/45 p-4 text-left text-sm leading-7 text-muted-foreground">
-              {transcript || "录音分析完成后，转写内容会显示在这里。"}
+              {transcript || recorder.liveTranscript || "录音时会优先显示浏览器实时转写；录音分析完成后也会显示后端转写内容。"}
             </div>
+            {!recorder.speechSupported && (
+              <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                当前浏览器不支持实时转写，将仅使用后端语音识别。
+              </p>
+            )}
           </CardContent>
         </Card>
         <Card>

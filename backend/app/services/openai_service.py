@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from fastapi import UploadFile
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, OpenAIError
 
 from app.core.config import settings
 from app.core.errors import Voice2DoError
@@ -29,11 +29,18 @@ class OpenAIService:
         if not content:
             raise Voice2DoError("音频文件为空。")
 
-        transcript = await self.client.audio.transcriptions.create(
-            model=settings.openai_transcribe_model,
-            file=(audio.filename or "voice.webm", content, audio.content_type or "audio/webm"),
-            response_format="text",
-        )
+        try:
+            transcript = await self.client.audio.transcriptions.create(
+                model=settings.openai_transcribe_model,
+                file=(audio.filename or "voice.webm", content, audio.content_type or "audio/webm"),
+                response_format="text",
+            )
+        except OpenAIError as exc:
+            raise Voice2DoError(
+                "语音识别接口调用失败。请确认第三方接口支持 OpenAI 兼容的 /audio/transcriptions，"
+                "或在前端使用浏览器实时转写兜底。",
+                status_code=502,
+            ) from exc
         return str(transcript).strip()
 
     async def analyze_text(self, text: str, timezone: str = "Asia/Shanghai") -> list[TaskCreate]:
@@ -45,30 +52,51 @@ class OpenAIService:
 
         today = datetime.now(ZoneInfo(timezone)).date()
         schema = self._json_schema()
-        response = await self.client.responses.create(
-            model=settings.openai_reasoning_model,
-            input=[
-                {
-                    "role": "system",
-                    "content": (
-                        "你是 Voice2Do 的任务规划引擎。你的工作不是复述文本，而是进行语义理解、"
-                        "任务拆分、去重、合并相似任务、日期时间归一化、分类和艾森豪威尔四象限分析。"
-                        "必须输出严格 JSON。日期使用 YYYY-MM-DD；时间使用 HH:MM；无法确定则为 null。"
-                        "如果只出现上午、下午、晚上、中午等时间段且没有明天、后天、下周等未来限定词，日期按今天处理。"
-                    ),
-                },
-                {
-                    "role": "user",
-                    "content": (
-                        f"今天日期是 {today.isoformat()}，用户时区是 {timezone}。\n"
-                        f"请分析以下自然语言输入并生成任务：\n{text}"
-                    ),
-                },
-            ],
-            text={"format": {"type": "json_schema", "name": "voice2do_tasks", "schema": schema, "strict": True}},
+        system_prompt = (
+            "你是 Voice2Do 的任务规划引擎。你的工作不是复述文本，而是进行语义理解、"
+            "任务拆分、去重、合并相似任务、日期时间归一化、分类和艾森豪威尔四象限分析。"
+            "必须输出严格 JSON。日期使用 YYYY-MM-DD；时间使用 HH:MM；无法确定则为 null。"
+            "如果只出现上午、下午、晚上、中午等时间段且没有明天、后天、下周等未来限定词，日期按今天处理。"
         )
+        user_prompt = f"今天日期是 {today.isoformat()}，用户时区是 {timezone}。\n请分析以下自然语言输入并生成任务：\n{text}"
 
-        raw = response.output_text
+        try:
+            response = await self.client.responses.create(
+                model=settings.openai_reasoning_model,
+                input=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                text={"format": {"type": "json_schema", "name": "voice2do_tasks", "schema": schema, "strict": True}},
+            )
+            raw = response.output_text
+        except OpenAIError:
+            raw = await self._analyze_with_chat_completions(system_prompt, user_prompt)
+
+        return self._parse_tasks(raw)
+
+    async def _analyze_with_chat_completions(self, system_prompt: str, user_prompt: str) -> str:
+        if self.client is None:
+            raise Voice2DoError("AI 服务未配置。")
+
+        try:
+            response = await self.client.chat.completions.create(
+                model=settings.openai_reasoning_model,
+                messages=[
+                    {"role": "system", "content": f"{system_prompt} 只返回 JSON，不要使用 Markdown。"},
+                    {"role": "user", "content": user_prompt},
+                ],
+                response_format={"type": "json_object"},
+            )
+        except OpenAIError as exc:
+            raise Voice2DoError(
+                "AI 分析接口调用失败。请确认第三方接口支持 Responses API 或 Chat Completions JSON 输出。",
+                status_code=502,
+            ) from exc
+
+        return response.choices[0].message.content or ""
+
+    def _parse_tasks(self, raw: str) -> list[TaskCreate]:
         try:
             parsed = json.loads(raw)
             return [TaskCreate(**item) for item in parsed.get("tasks", [])]
