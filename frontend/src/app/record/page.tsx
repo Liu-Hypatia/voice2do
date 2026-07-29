@@ -37,23 +37,19 @@ export default function RecordPage() {
     if (!recorder.audioBlob) return;
     setIsAnalyzing(true);
     setError("");
+    const browserTranscript = recorder.liveTranscript.trim();
     try {
+      if (browserTranscript) {
+        setTranscript(browserTranscript);
+        await analyzeText(browserTranscript);
+        router.push("/todos");
+        return;
+      }
+
       const result = await analyzeVoice(recorder.audioBlob);
       setTranscript(result.transcript);
       router.push("/todos");
     } catch (err) {
-      const browserTranscript = recorder.liveTranscript.trim();
-      if (browserTranscript) {
-        try {
-          setTranscript(browserTranscript);
-          await analyzeText(browserTranscript);
-          router.push("/todos");
-          return;
-        } catch (fallbackError) {
-          setError(fallbackError instanceof Error ? fallbackError.message : "文本分析失败，请稍后重试。");
-          return;
-        }
-      }
       setError(
         err instanceof Error
           ? `${err.message}。当前浏览器没有生成可用转写，请尝试在文本分析框中输入内容。`

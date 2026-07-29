@@ -69,39 +69,58 @@ class OpenAIService:
                 ],
                 text={"format": {"type": "json_schema", "name": "voice2do_tasks", "schema": schema, "strict": True}},
             )
-            raw = response.output_text
-        except OpenAIError:
-            raw = await self._analyze_with_chat_completions(system_prompt, user_prompt)
+            return self._parse_tasks(response.output_text)
+        except (AttributeError, OpenAIError, Voice2DoError):
+            pass
 
-        return self._parse_tasks(raw)
+        try:
+            raw = await self._analyze_with_chat_completions(system_prompt, user_prompt, json_mode=True)
+            return self._parse_tasks(raw)
+        except (OpenAIError, Voice2DoError):
+            pass
 
-    async def _analyze_with_chat_completions(self, system_prompt: str, user_prompt: str) -> str:
+        try:
+            raw = await self._analyze_with_chat_completions(system_prompt, user_prompt, json_mode=False)
+            return self._parse_tasks(raw)
+        except (OpenAIError, Voice2DoError):
+            return self._fallback_analyze(text, timezone)
+
+    async def _analyze_with_chat_completions(self, system_prompt: str, user_prompt: str, json_mode: bool) -> str:
         if self.client is None:
             raise Voice2DoError("AI 服务未配置。")
 
-        try:
-            response = await self.client.chat.completions.create(
-                model=settings.openai_reasoning_model,
-                messages=[
-                    {"role": "system", "content": f"{system_prompt} 只返回 JSON，不要使用 Markdown。"},
-                    {"role": "user", "content": user_prompt},
-                ],
-                response_format={"type": "json_object"},
-            )
-        except OpenAIError as exc:
-            raise Voice2DoError(
-                "AI 分析接口调用失败。请确认第三方接口支持 Responses API 或 Chat Completions JSON 输出。",
-                status_code=502,
-            ) from exc
+        kwargs = {
+            "model": settings.openai_reasoning_model,
+            "messages": [
+                {"role": "system", "content": f"{system_prompt} 只返回 JSON，不要使用 Markdown。"},
+                {"role": "user", "content": f"{user_prompt}\n\nJSON Schema:\n{json.dumps(self._json_schema(), ensure_ascii=False)}"},
+            ],
+        }
+        if json_mode:
+            kwargs["response_format"] = {"type": "json_object"}
+
+        response = await self.client.chat.completions.create(**kwargs)
 
         return response.choices[0].message.content or ""
 
     def _parse_tasks(self, raw: str) -> list[TaskCreate]:
         try:
-            parsed = json.loads(raw)
+            parsed = json.loads(self._extract_json(raw))
             return [TaskCreate(**item) for item in parsed.get("tasks", [])]
         except (json.JSONDecodeError, TypeError, ValueError) as exc:
             raise Voice2DoError(f"AI 返回格式无法解析：{exc}") from exc
+
+    def _extract_json(self, raw: str) -> str:
+        text = raw.strip()
+        if text.startswith("```"):
+            text = re.sub(r"^```(?:json)?\s*", "", text)
+            text = re.sub(r"\s*```$", "", text).strip()
+        if text.startswith("{") and text.endswith("}"):
+            return text
+        match = re.search(r"\{.*\}", text, flags=re.DOTALL)
+        if match:
+            return match.group(0)
+        return text
 
     def _json_schema(self) -> dict:
         return {
