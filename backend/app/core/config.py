@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     environment: str = "development"
     database_url: str = ""
     openai_api_key: str = ""
+    openai_base_url: str = ""
+    jojocode_api_key: str = ""
+    jojocode_base_url: str = ""
     openai_transcribe_model: str = "whisper-1"
     openai_reasoning_model: str = "gpt-4.1-mini"
     backend_cors_origins: str = Field(default="http://localhost:3000")
@@ -36,6 +39,14 @@ class Settings(BaseSettings):
     @property
     def cors_origin_regex(self) -> str:
         return self.backend_cors_origin_regex
+
+    @property
+    def ai_api_key(self) -> str:
+        return self.openai_api_key or self.jojocode_api_key
+
+    @property
+    def ai_base_url(self) -> str:
+        return self.openai_base_url or self.jojocode_base_url
 
 
 @lru_cache

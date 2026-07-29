@@ -16,11 +16,14 @@ CATEGORIES = ["学习", "工作", "购物", "生活", "健康", "旅行", "财�
 
 class OpenAIService:
     def __init__(self) -> None:
-        self.client = AsyncOpenAI(api_key=settings.openai_api_key) if settings.openai_api_key else None
+        client_kwargs = {"api_key": settings.ai_api_key}
+        if settings.ai_base_url:
+            client_kwargs["base_url"] = settings.ai_base_url
+        self.client = AsyncOpenAI(**client_kwargs) if settings.ai_api_key else None
 
     async def transcribe_audio(self, audio: UploadFile) -> str:
         if self.client is None:
-            raise Voice2DoError("语音识别需要配置 OPENAI_API_KEY。你也可以先使用文本分析接口。")
+            raise Voice2DoError("语音识别需要配置 OPENAI_API_KEY 或 JOJOCODE_API_KEY。使用第三方接口时还需要配置 OPENAI_BASE_URL 或 JOJOCODE_BASE_URL。")
 
         content = await audio.read()
         if not content:
