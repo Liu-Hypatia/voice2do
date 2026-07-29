@@ -18,21 +18,27 @@ export function QuadrantBoard({ tasks, onToggle }: { tasks: Task[]; onToggle: (t
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      {quadrants.map((quadrant) => (
-        <section key={quadrant.key} className="min-h-72 rounded-lg border bg-card/82 p-4 shadow-panel">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold">{quadrant.title}</h2>
-              <p className="text-sm text-muted-foreground">{quadrant.key} · {quadrant.hint}</p>
+      {quadrants.map((quadrant) => {
+        const items = tasks.filter((task) => task.quadrant === quadrant.key);
+        return (
+          <section key={quadrant.key} className="min-h-72 rounded-lg border bg-card/62 p-4 shadow-panel backdrop-blur">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold">{quadrant.title}</h2>
+                <p className="text-sm text-muted-foreground">{quadrant.key} · {quadrant.hint}</p>
+              </div>
+              <span className="rounded-full bg-muted/80 px-3 py-1 text-xs font-medium text-muted-foreground">{items.length}</span>
             </div>
-          </div>
-          <div className="space-y-3">
-            {tasks.filter((task) => task.quadrant === quadrant.key).map((task) => (
-              <TaskCard key={task.id} task={task} compact onToggle={() => onToggle(task)} />
-            ))}
-          </div>
-        </section>
-      ))}
+            <div className="space-y-3">
+              {items.length > 0 ? (
+                items.map((task) => <TaskCard key={task.id} task={task} compact onToggle={() => onToggle(task)} />)
+              ) : (
+                <div className="rounded-lg border border-dashed bg-card/35 p-5 text-sm text-muted-foreground">暂无任务</div>
+              )}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

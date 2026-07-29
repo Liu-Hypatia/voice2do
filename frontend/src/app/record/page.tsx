@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Loader2, Mic, Square, WandSparkles } from "lucide-react";
+import { AudioLines, Loader2, Mic, RotateCcw, Square, WandSparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,37 +63,42 @@ export default function RecordPage() {
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_420px] lg:px-10">
-      <section className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center rounded-lg border bg-card/82 p-8 text-center shadow-soft backdrop-blur">
+    <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_430px] lg:px-10">
+      <section className="glass-panel flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center rounded-lg p-8 text-center">
+        <div className="mb-8 inline-flex items-center gap-2 rounded-full bg-muted/72 px-4 py-2 text-sm font-medium text-muted-foreground">
+          <AudioLines className="h-4 w-4 text-primary" />
+          {statusText}
+        </div>
         <div className={`relative ${recorder.isRecording ? "recording-ring" : ""}`}>
           <button
             type="button"
             onClick={handlePrimaryAction}
             disabled={isAnalyzing}
-            className="relative z-10 flex h-40 w-40 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft transition hover:scale-[1.02] disabled:opacity-60"
+            className="relative z-10 flex h-40 w-40 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lift transition duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
             aria-label={recorder.isRecording ? "停止录音" : "开始录音"}
           >
             {recorder.isRecording ? <Square className="h-14 w-14" /> : <Mic className="h-16 w-16" />}
           </button>
         </div>
-        <h1 className="mt-10 text-3xl font-semibold">{statusText}</h1>
-        <p className="mt-3 max-w-xl text-muted-foreground">自然说出要做的事，停顿、跳跃和碎片化表达都可以。</p>
+        <h1 className="mt-10 text-3xl font-semibold sm:text-4xl">把想法说出来</h1>
+        <p className="mt-3 max-w-xl leading-7 text-muted-foreground">Voice2Do 会在后台完成拆分、时间识别、分类和四象限判断。</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button onClick={handleAnalyzeVoice} disabled={!recorder.audioBlob || isAnalyzing}>
             {isAnalyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
             分析录音
           </Button>
           <Button variant="secondary" onClick={recorder.reset} disabled={isAnalyzing || (!recorder.audioBlob && !recorder.error)}>
+            <RotateCcw className="h-4 w-4" />
             重新录制
           </Button>
         </div>
         {(error || recorder.error) && <p className="mt-5 text-sm text-red-500">{error || recorder.error}</p>}
       </section>
 
-      <aside className="space-y-6">
+      <aside className="space-y-5">
         <Card>
           <CardHeader>
-            <CardTitle>实时语音文字</CardTitle>
+            <CardTitle>语音文字</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="min-h-36 rounded-lg border bg-muted/45 p-4 text-left text-sm leading-7 text-muted-foreground">
@@ -103,7 +108,7 @@ export default function RecordPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>文本快速分析</CardTitle>
+            <CardTitle>文本分析</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Textarea

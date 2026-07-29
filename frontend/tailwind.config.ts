@@ -14,11 +14,14 @@ const config: Config = {
         card: "hsl(var(--card))",
         primary: "hsl(var(--primary))",
         "primary-foreground": "hsl(var(--primary-foreground))",
-        accent: "hsl(var(--accent))"
+        accent: "hsl(var(--accent))",
+        warning: "hsl(var(--warning))",
+        danger: "hsl(var(--danger))"
       },
       boxShadow: {
-        soft: "0 18px 60px rgba(15, 23, 42, 0.10)",
-        panel: "0 10px 30px rgba(15, 23, 42, 0.08)"
+        soft: "0 18px 52px hsl(220 22% 20% / 0.10)",
+        panel: "0 8px 24px hsl(220 22% 20% / 0.07)",
+        lift: "0 24px 80px hsl(220 22% 20% / 0.14)"
       }
     }
   },

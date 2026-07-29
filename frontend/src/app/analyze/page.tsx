@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export default function AnalyzePage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 items-center justify-center px-5 py-8 sm:px-8">
-      <section className="w-full rounded-lg border bg-card/88 p-8 text-center shadow-soft">
+      <section className="glass-panel w-full rounded-lg p-8 text-center">
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-primary">
           <BrainCircuit className="h-10 w-10" />
         </div>

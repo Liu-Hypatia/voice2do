@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarDays, CheckCircle2, LayoutGrid, ListTodo, Tags, TimerReset } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, CheckCircle2, LayoutGrid, ListTodo, Mic, Tags, TimerReset } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CategoryView } from "@/components/category-view";
 import { QuadrantBoard } from "@/components/quadrant-board";
@@ -52,19 +53,50 @@ export default function TodosPage() {
     if (mode === "completed") return tasks.filter((task) => task.completed);
     return tasks;
   }, [mode, tasks, today]);
+  const activeCount = tasks.filter((task) => !task.completed).length;
+  const completedCount = tasks.filter((task) => task.completed).length;
+  const urgentImportantCount = tasks.filter((task) => !task.completed && task.quadrant === "第一象限").length;
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 lg:px-10">
       <div className="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
-          <h1 className="text-4xl font-semibold">Todo 主页</h1>
+          <h1 className="text-4xl font-semibold">任务</h1>
           <p className="mt-2 text-muted-foreground">按时间、分类和四象限查看 AI 整理后的任务。</p>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex">
+        <Button asChild>
+          <Link href="/record">
+            <Mic className="h-4 w-4" />
+            新建
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        {[
+          { label: "未完成", value: activeCount },
+          { label: "第一象限", value: urgentImportantCount },
+          { label: "已完成", value: completedCount }
+        ].map((item) => (
+          <div key={item.label} className="rounded-lg border bg-card/62 p-4 shadow-panel backdrop-blur">
+            <p className="text-2xl font-semibold">{item.value}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{item.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mb-7 overflow-x-auto rounded-full bg-muted/70 p-1">
+        <div className="flex min-w-max gap-1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
-              <Button key={tab.key} size="sm" variant={mode === tab.key ? "default" : "secondary"} onClick={() => setMode(tab.key)}>
+              <Button
+                key={tab.key}
+                size="sm"
+                variant={mode === tab.key ? "default" : "ghost"}
+                onClick={() => setMode(tab.key)}
+                className={mode === tab.key ? "shadow-panel" : ""}
+              >
                 <Icon className="h-4 w-4" />
                 {tab.label}
               </Button>
@@ -76,7 +108,7 @@ export default function TodosPage() {
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="h-44 animate-pulse rounded-lg bg-muted" />
+            <div key={index} className="h-44 animate-pulse rounded-lg bg-muted/72" />
           ))}
         </div>
       ) : mode === "quadrant" ? (

@@ -19,8 +19,11 @@ export function TimelineView({ tasks, onToggle }: { tasks: Task[]; onToggle: (ta
   return (
     <div className="space-y-5">
       {keys.map((key) => (
-        <section key={key} className="grid gap-4 lg:grid-cols-[160px_1fr]">
-          <h2 className="text-lg font-semibold">{key}</h2>
+        <section key={key} className="grid gap-4 rounded-lg border bg-card/48 p-4 shadow-panel backdrop-blur lg:grid-cols-[170px_1fr]">
+          <div>
+            <h2 className="text-lg font-semibold">{key}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{groups[key].length} 个任务</p>
+          </div>
           <div className="grid gap-3 md:grid-cols-2">
             {groups[key].map((task) => (
               <TaskCard key={task.id} task={task} compact onToggle={() => onToggle(task)} />

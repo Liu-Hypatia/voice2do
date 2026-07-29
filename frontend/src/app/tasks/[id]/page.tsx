@@ -101,11 +101,18 @@ export default function TaskDetailPage() {
           </CardHeader>
           <CardContent className="space-y-4 text-sm leading-7 text-muted-foreground">
             <p>{task.ai_reason || "暂无分析原因。"}</p>
-            <div className="rounded-lg bg-muted p-4">
-              <p>重要程度：{task.importance}</p>
-              <p>紧急程度：{task.urgency}</p>
-              <p>截止时间：{task.deadline || "未识别"}</p>
-              <p>预计耗时：{task.estimated_minutes ? `${task.estimated_minutes} 分钟` : "未估算"}</p>
+            <div className="grid gap-3">
+              {[
+                ["重要程度", task.importance],
+                ["紧急程度", task.urgency],
+                ["截止时间", task.deadline || "未识别"],
+                ["预计耗时", task.estimated_minutes ? `${task.estimated_minutes} 分钟` : "未估算"]
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-lg bg-muted/62 p-4">
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                  <p className="mt-1 font-semibold text-foreground">{value}</p>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Moon, Sun } from "lucide-react";
+import { ListChecks, Mic, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -21,17 +21,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background/78 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/72 backdrop-blur-2xl">
         <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
-          <Link href="/" className="text-lg font-semibold">
+          <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background">V</span>
             Voice2Do
           </Link>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
-              <Link href="/record">录音</Link>
+              <Link href="/record">
+                <Mic className="h-4 w-4" />
+                录音
+              </Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <Link href="/todos">任务</Link>
+              <Link href="/todos">
+                <ListChecks className="h-4 w-4" />
+                任务
+              </Link>
             </Button>
             <Button variant="icon" size="icon" onClick={() => setDark((value) => !value)} aria-label="切换深色模式">
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

@@ -18,8 +18,11 @@ export function CategoryView({ tasks, onToggle }: { tasks: Task[]; onToggle: (ta
         const items = activeTasks.filter((task) => task.category === category);
         if (items.length === 0) return null;
         return (
-          <section key={category} className="rounded-lg border bg-card/82 p-4 shadow-panel">
-            <h2 className="mb-3 text-lg font-semibold">{category}</h2>
+          <section key={category} className="rounded-lg border bg-card/62 p-4 shadow-panel backdrop-blur">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-semibold">{category}</h2>
+              <span className="rounded-full bg-muted/80 px-3 py-1 text-xs font-medium text-muted-foreground">{items.length}</span>
+            </div>
             <div className="space-y-3">
               {items.map((task) => (
                 <TaskCard key={task.id} task={task} compact onToggle={() => onToggle(task)} />
